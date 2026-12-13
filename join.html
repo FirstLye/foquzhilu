@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>加入这一站 · 热爱佛曲这条路</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--a:#ff5c8a;--b:#ffd6e2;--deep:#4a0f24}
+body{background:var(--b);color:var(--deep);min-height:100vh}
+.app{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+.head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.head a{text-decoration:none}
+.card{background:#fff;border-radius:28px;padding:20px;margin-top:14px;box-shadow:0 14px 40px -24px #4a0f2455}
+h1{font-size:34px;margin:10px 0 4px}
+.lead{margin:0;color:#8a5a6c}
+.me{display:grid;place-items:center;margin:16px 0}
+.me .av{width:150px;height:150px}
+.opt{margin:12px 0}
+.opt b{display:block;font-size:13px;margin-bottom:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;background:var(--soft);color:var(--deep);padding:8px 14px;min-height:40px;font-weight:700;font-size:14px;border:2px solid transparent}
+.chips button.on{border-color:var(--a);background:#fff}
+.chips .sw{width:40px;padding:0;border-radius:50%}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button{flex:1}
+.pri{background:var(--a)}
+.sec{background:var(--soft);color:var(--deep)}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="stations.js"></script>
+<script src="deck.js"></script>
+</head>
+<body>
+<div class="app">
+  <div class="head"><a id="back" href="#">← 这一站</a><span id="st"></span></div>
+
+  <section id="setup" class="card">
+    <h1>做你的小头像</h1>
+    <p class="lead">取个小名，捏一个今晚的你</p>
+    <div class="me"><span class="av" id="prev"></span></div>
+    <input id="nick" maxlength="12" placeholder="你的小名（最多 12 字）" autocomplete="nickname">
+    <div id="opts"></div>
+    <div class="row"><button class="sec" id="dice">随机一个</button><button class="pri" id="go">打卡进入 →</button></div>
+  </section>
+
+<style>
+.live{display:none}
+.live.on{display:block}
+.who{display:flex;align-items:center;gap:10px;font-weight:900}
+.who .av{width:48px;height:48px}
+.who small{display:block;font-weight:400;font-size:13px;color:#8a5a6c}
+.who button{margin-left:auto;background:var(--soft);color:var(--deep);padding:6px 12px;min-height:36px;font-size:13px}
+.now{background:var(--deep);color:#fff;border-radius:28px;padding:20px;margin-top:14px;min-height:150px}
+.now .tag{font-size:12px;font-weight:900;color:var(--b);opacity:.9}
+.now h2{font-size:26px;margin:6px 0 10px;color:#fff}
+.now p{white-space:pre-line;font-size:18px;line-height:1.7;margin:0}
+.reacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.reacts button{background:#fff;color:var(--deep);border-radius:22px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;font-size:12px;min-height:76px;transition:transform .1s}
+.reacts button span{font-size:30px;line-height:1.1}
+.reacts button:active{transform:scale(.9)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.quick button{background:var(--soft);color:var(--deep);padding:8px 12px;min-height:40px;font-size:14px}
+.send{display:flex;gap:8px}
+.send input{flex:1}
+.send button{background:var(--a)}
+h3{font-size:22px;margin-bottom:8px}
+.polls button{display:block;width:100%;margin:8px 0;background:var(--soft);color:var(--deep);text-align:left;border-radius:18px;border:2px solid transparent}
+.polls button.on{border-color:var(--a);background:#fff}
+textarea{min-height:110px;resize:vertical}
+.hl{outline:4px solid var(--a)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--deep);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.fly{position:fixed;bottom:120px;font-size:36px;pointer-events:none;animation:up 1.2s ease-out forwards}
+@keyframes up{to{transform:translateY(-260px) scale(1.4);opacity:0}}
+.off{padding:16px;border-radius:20px;background:#fff3c4;margin-top:14px;font-size:14px}
+</style>
+  <section id="live" class="live">
+    <div class="card who"><span class="av" id="myav"></span><div><span id="myname"></span><small>已打卡 · 第 <span id="myno">-</span> 位</small></div><button id="edit">改头像</button></div>
+    <div class="now" id="now"><div class="tag">正在投影</div><h2>等待开始…</h2></div>
+    <div class="card" id="ask" hidden></div>
+    <div class="reacts" id="reacts"></div>
+    <div class="card">
+      <h3>说一句鼓励的话</h3>
+      <div class="quick" id="quick"></div>
+      <form class="send" id="sendf"><input id="msg" maxlength="40" placeholder="会出现在大屏幕上（40 字内）"><button>发送</button></form>
+    </div>
+    <div class="card" id="fbcard">
+      <h3>写下今晚的心得</h3>
+      <p class="lead" style="margin-bottom:10px">成为这一站温暖的小句点，会永久留在这一站的回忆页</p>
+      <textarea id="fbt" maxlength="300" placeholder="今晚哪一首歌、哪一句话打动了你？"></textarea>
+      <div class="row"><button class="pri" id="fbs">留下心得</button></div>
+    </div>
+    <div class="card">
+      <h3>保持联系</h3>
+      <div class="links" id="links"></div>
+    </div>
+  </section>
+  <div class="off" id="off" hidden>互动功能还没连上数据库，请稍后再试。</div>
+</div>
+
+<script>
+{
+const id = H.q('id') || 'ukm-2026';
+const S = H.station(id);
+const $ = x => document.getElementById(x);
+document.documentElement.style.setProperty('--a', S.theme.a);
+document.documentElement.style.setProperty('--b', S.theme.b);
+document.documentElement.style.setProperty('--deep', S.theme.ink);
+$('back').href = 'station.html?id=' + id;
+$('st').textContent = `第 ${S.no} 站 · ${S.short}`;
+
+const LS = 'hfj-profile';
+let prof = null;
+try { prof = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+let av = (prof && prof.av) || H.randAvatar();
+if (prof) $('nick').value = prof.name || '';
+
+const OPTS = [['bg', '底色', H.AV.bg, 1], ['skin', '肤色', H.AV.skin, 1], ['hair', '发型', H.AV.hair], ['hc', '发色', H.AV.hairColor, 1], ['eyes', '眼睛', H.AV.eyes], ['mouth', '嘴巴', H.AV.mouth], ['acc', '小配件', H.AV.acc]];
+function drawSetup() {
+  $('prev').innerHTML = H.avatar(av);
+  $('opts').innerHTML = OPTS.map(([k, t, arr, sw]) => `<div class="opt"><b>${t}</b><div class="chips">${arr.map((v, i) =>
+    sw ? `<button class="sw ${av[k] === i ? 'on' : ''}" data-k="${k}" data-i="${i}" style="background:${v}" aria-label="${t} ${i + 1}"></button>`
+       : `<button class="${av[k] === i ? 'on' : ''}" data-k="${k}" data-i="${i}">${v}</button>`).join('')}</div></div>`).join('');
+}
+$('opts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; av[b.dataset.k] = +b.dataset.i; drawSetup(); });
+$('dice').onclick = () => { av = H.randAvatar(); drawSetup(); };
+drawSetup();
+
+let uid = null, deck = [], state = {}, myAns = {}, myFb = null;
+const R = p => H.ref(`stations/${id}/${p}`);
+
+async function enter() {
+  const name = $('nick').value.trim();
+  if (!name) { $('nick').focus(); H.toast('先取个小名吧'); return; }
+  prof = { name, av }; try { localStorage.setItem(LS, JSON.stringify(prof)); } catch (e) {}
+  if (!H.ready) { $('off').hidden = false; return; }
+  $('go').disabled = true;
+  try {
+    const u = await H.anon(); uid = u.uid;
+    const ex = (await R('participants/' + uid).once('value')).val();
+    await R('participants/' + uid).set({ name, av, t: ex && ex.t ? ex.t : firebase.database.ServerValue.TIMESTAMP });
+    showLive();
+  } catch (e) { H.toast('连接失败，请再试一次'); console.error(e); }
+  $('go').disabled = false;
+}
+$('go').onclick = enter;
+$('edit').onclick = () => { $('live').classList.remove('on'); $('setup').hidden = false; window.scrollTo(0, 0); };
+
+let started = false;
+function showLive() {
+  $('setup').hidden = true; $('live').classList.add('on');
+  $('myav').innerHTML = H.avatar(prof.av); $('myname').textContent = prof.name;
+  if (started) return; started = true;
+  R('participants').orderByChild('t').once('value', s => { let n = 0, me = 0; s.forEach(c => { n++; if (c.key === uid) me = n; }); $('myno').textContent = me || n; });
+  H.watchDeck(id, d => { deck = d; drawNow(); });
+  R('state').on('value', s => { state = s.val() || {}; drawNow(); });
+  R('answers').on('value', s => { const a = s.val() || {}; myAns = {}; Object.keys(a).forEach(q => { if (a[q][uid]) myAns[q] = a[q][uid]; }); drawAsk(); });
+  R('feedback/' + uid).on('value', s => { myFb = s.val(); if (myFb && !$('fbt').value) $('fbt').value = myFb.text; $('fbs').textContent = myFb ? '更新心得' : '留下心得'; });
+}
+
+function cur() {
+  if (!deck.length) return null;
+  let i = deck.findIndex(s => s.k === state.k);
+  if (i < 0) i = Math.min(deck.length - 1, Math.max(0, state.i || 0));
+  return deck[i];
+}
+function drawNow() {
+  const s = cur(); const n = $('now');
+  if (!s) return;
+  let h = '', tag = '正在投影';
+  if (s.type === 'lyric') { tag = s.song + ' · ' + s.sec; h = `<p>${H.esc(s.text)}</p>`; }
+  else if (s.type === 'song') h = `<h2>♪ ${H.esc(s.song)}</h2><p>${H.esc(s.by)}</p>`;
+  else if (s.type === 'talk') h = `<h2>${H.esc(s.title)}</h2><p>${H.esc(s.sub || '')}${s.speaker ? '\n分享：' + H.esc(s.speaker) : ''}</p>`;
+  else if (s.type === 'question') h = `<h2>${H.esc(s.q)}</h2><p>在下面回答 ↓</p>`;
+  else h = `<h2>${H.esc(s.title || '')}</h2><p>${H.esc(s.sub || '')}</p>`;
+  n.innerHTML = `<div class="tag">${H.esc(tag)}</div>` + h;
+  $('fbcard').classList.toggle('hl', s.type === 'feedback');
+  if (s.type === 'feedback') $('fbcard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  drawAsk();
+}
+function drawAsk() {
+  const s = cur(); const a = $('ask');
+  if (!s || s.type !== 'question') { a.hidden = true; a.dataset.q = ''; return; }
+  const mine = myAns[s.id];
+  if (a.dataset.q === s.id && s.kind !== 'poll' && !mine) return;
+  a.dataset.q = s.id; a.hidden = false;
+  if (s.kind === 'poll') {
+    a.innerHTML = `<h3>${H.esc(s.q)}</h3><div class="polls">${(s.options || []).map((o, i) => `<button data-o="${i}" class="${mine && mine.opt === i ? 'on' : ''}">${H.esc(o)}</button>`).join('')}</div>`;
+    a.querySelectorAll('[data-o]').forEach(b => b.onclick = () => R(`answers/${s.id}/${uid}`).set({ opt: +b.dataset.o, t: firebase.database.ServerValue.TIMESTAMP }).then(() => H.toast('已投票')));
+  } else {
+    a.innerHTML = `<h3>${H.esc(s.q)}</h3><textarea id="ans" maxlength="120" placeholder="写下你的回答，会出现在大屏幕上">${mine ? H.esc(mine.text) : ''}</textarea><div class="row"><button class="pri" id="ansb">${mine ? '更新回答' : '送出回答'}</button></div>`;
+    $('ansb').onclick = () => { const t = $('ans').value.trim(); if (!t) return; R(`answers/${s.id}/${uid}`).set({ text: t, t: firebase.database.ServerValue.TIMESTAMP }).then(() => H.toast('已送出，看大屏幕！')); };
+  }
+}
+
+/* 反应 */
+let last = 0;
+$('reacts').innerHTML = Object.keys(H.REACT).map(k => `<button data-r="${k}"><span>${H.REACT[k]}</span>${H.REACT_NAME[k]}</button>`).join('');
+$('reacts').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b || !uid) return;
+  const now = Date.now(); if (now - last < 350) return; last = now;
+  const k = b.dataset.r;
+  const f = document.createElement('div'); f.className = 'fly'; f.textContent = H.REACT[k];
+  f.style.left = (e.clientX - 18) + 'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 1300);
+  R('reactions').push({ uid, k, t: firebase.database.ServerValue.TIMESTAMP });
+  R('tally/' + k).transaction(n => (n || 0) + 1);
+  if (navigator.vibrate) navigator.vibrate(15);
+});
+
+const QUICK = ['好好听！', '加油！', '好感动', '随喜赞叹', 'Sadhu Sadhu Sadhu', '我也是！', '谢谢你们', '再来一首！'];
+$('quick').innerHTML = QUICK.map(q => `<button type="button">${q}</button>`).join('');
+let lastMsg = 0;
+const send = t => {
+  t = (t || '').trim(); if (!t || !uid) return;
+  if (Date.now() - lastMsg < 3000) { H.toast('慢一点点，3 秒后再发'); return; }
+  lastMsg = Date.now();
+  R('messages').push({ uid, name: prof.name, text: t.slice(0, 40), t: firebase.database.ServerValue.TIMESTAMP }).then(() => H.toast('已送上大屏幕'));
+};
+$('quick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) send(b.textContent); });
+$('sendf').addEventListener('submit', e => { e.preventDefault(); send($('msg').value); $('msg').value = ''; });
+$('fbs').onclick = () => {
+  const t = $('fbt').value.trim(); if (!t || !uid) { H.toast('写一句就好'); return; }
+  R('feedback/' + uid).set({ name: prof.name, text: t, t: firebase.database.ServerValue.TIMESTAMP }).then(() => H.toast('谢谢你的心得 🙏'));
+};
+
+const L = [['这一站的回忆页', 'station.html?id=' + id], ['主办 IG ' + S.organizerIGText, S.organizerIG]];
+const ig = S.shareIG || window.JOURNEY.ig; if (ig) L.unshift(['追踪我们的 IG', ig]);
+$('links').innerHTML = L.map(([t, u]) => `<a href="${u}" ${u.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${H.esc(t)}</a>`).join('');
+
+/* 回来的朋友直接进入 */
+if (prof && prof.name && H.ready) H.anon().then(u => { uid = u.uid; return R('participants/' + uid).once('value'); }).then(s => { if (s && s.exists()) showLive(); }).catch(() => {});
+}
+</script>
+</body>
+</html>

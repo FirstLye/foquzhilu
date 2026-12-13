@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>热爱佛曲这条路</title>
+<meta name="description" content="一站一站，把佛曲唱到马来西亚的每个角落：每一站的主题、歌单、歌词与大家的心得。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+.hero{background:var(--ink);color:#fff;padding:28px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.02em;font-size:14px;opacity:.8}
+.ig{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:#ffffff1a;border-radius:999px;padding:8px 14px;font-size:14px}
+.hgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:24px;align-items:center;padding:28px 0 18px}
+.hero h1{font-size:clamp(40px,7vw,76px);color:#fff}
+.hero h1 em{font-style:normal;color:var(--pink)}
+.hero p{font-size:18px;opacity:.85;margin:14px 0 22px;max-width:30em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#ffffff12;border-radius:18px;padding:14px}
+.stat b{display:block;font:400 clamp(30px,4vw,44px)/1 "ZCOOL KuaiLe",sans-serif;color:var(--sun)}
+.stat span{font-size:13px;opacity:.8}
+.map{position:relative}
+.map svg{width:100%;height:auto;display:block}
+.land{fill:#ff5c8a;fill-opacity:.22;stroke:#ff8fb0;stroke-width:1.2}
+.nb{fill:#ffffff;fill-opacity:.05;stroke:#ffffff22}
+.route{fill:none;stroke:var(--sun);stroke-width:2;stroke-dasharray:4 7;opacity:.7}
+.pin{cursor:pointer}
+.pin .pulse{fill:var(--pink);opacity:.35;transform-box:fill-box;transform-origin:center;animation:pl 2.2s infinite}
+@keyframes pl{0%{transform:scale(.6);opacity:.6}100%{transform:scale(2.4);opacity:0}}
+.pin text{font:700 15px "Noto Sans SC",sans-serif;fill:#fff}
+.pin .lbl{font-size:14px;fill:#fff;paint-order:stroke;stroke:var(--ink);stroke-width:4px}
+.hint{font-size:13px;opacity:.6;text-align:right;padding-bottom:10px}
+.band{background:var(--pink);color:#fff;padding:14px 0;font-weight:700}
+.band .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="stations.js"></script>
+<script src="map.js"></script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top"><span class="brand" id="band"></span><a class="ig" id="ig" hidden target="_blank" rel="noopener">IG 追踪我们</a></div>
+    <div class="hgrid">
+      <div>
+        <h1>热爱佛曲<br><em>这条路</em></h1>
+        <p id="sub"></p>
+        <div class="stats">
+          <div class="stat"><b id="sStations">0</b><span>站</span></div>
+          <div class="stat"><b id="sPeople">0</b><span>总打卡人数</span></div>
+          <div class="stat"><b id="sSongs">0</b><span>首佛曲唱过</span></div>
+        </div>
+      </div>
+      <div class="map"><svg id="map" role="img" aria-label="马来西亚地图，标出每一站"></svg><div class="hint">点地图上的站点进入</div></div>
+    </div>
+  </div>
+</header>
+<div class="band"><div class="wrap"><span>每一站：主题 · 歌单 · 歌词 · 互动 · 心得</span><span id="next"></span></div></div>
+
+<style>
+.list{padding:36px 0 60px}
+.list h2{font-size:clamp(28px,4vw,40px);margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.card{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;text-decoration:none;border-radius:24px;padding:14px;background:var(--soft);transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.card img{width:120px;height:150px;object-fit:cover;border-radius:16px}
+.no{font:400 14px "ZCOOL KuaiLe";color:var(--pink)}
+.card h3{font-size:24px;margin:4px 0 6px}
+.meta{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--ink);color:#fff}
+.tag.up{background:var(--sun);color:var(--ink)}
+.cnt{font-size:14px;margin-top:8px}
+.ghost{border:2px dashed var(--line);border-radius:24px;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute);min-height:178px}
+footer{background:var(--ink);color:#fff;padding:26px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;opacity:.8}
+</style>
+<main class="list wrap">
+  <h2>一站又一站</h2>
+  <div class="cards" id="cards"></div>
+</main>
+<footer><div class="wrap"><span>热爱佛曲这条路 · Malaysia</span><span>愿每一首歌，都在某个人心里留下一点光</span></div></footer>
+
+<script>
+{
+const J = window.JOURNEY, ST = window.STATIONS, M = window.MYMAP;
+document.getElementById('band').textContent = J.band;
+document.getElementById('sub').textContent = J.subtitle;
+if (J.ig) { const a = document.getElementById('ig'); a.href = J.ig; a.hidden = false; }
+document.getElementById('sStations').textContent = ST.length;
+
+const songs = new Set();
+Object.values(window.DEFAULT_DECKS).forEach(d => d.forEach(s => { if (s.type === 'song') songs.add(s.song); }));
+document.getElementById('sSongs').textContent = songs.size;
+
+const today = new Date(); today.setHours(0,0,0,0);
+const status = s => { const d = new Date(s.date + 'T00:00:00'); return d > today ? 'up' : (+d === +today ? 'live' : 'done'); };
+const stText = { up: '即将出发', live: '今天！', done: '已完成' };
+const nxt = ST.find(s => status(s) !== 'done');
+if (nxt) document.getElementById('next').textContent = '下一站：' + nxt.short + ' · ' + nxt.dateText;
+
+/* 地图 */
+const proj = (lng, lat) => { const r = Math.PI / 180, k = M.scale; return [k * lng * r + M.translate[0], -k * Math.log(Math.tan(Math.PI / 4 + lat * r / 2)) + M.translate[1]]; };
+const svg = document.getElementById('map');
+svg.setAttribute('viewBox', `0 0 ${M.W} ${M.H}`);
+const pts = ST.map(s => proj(s.lng, s.lat));
+svg.innerHTML = M.neighbors.map(d => `<path class="nb" d="${d}"/>`).join('') +
+  `<path class="land" d="${M.d}"/>` +
+  (pts.length > 1 ? `<path class="route" d="M${pts.map(p => p.join(',')).join('L')}"/>` : '') +
+  ST.map((s, i) => { const [x, y] = pts[i]; return `<a class="pin" href="station.html?id=${encodeURIComponent(s.id)}" aria-label="第${s.no}站 ${H.esc(s.name)}">
+    <circle class="pulse" cx="${x}" cy="${y}" r="14"/><circle cx="${x}" cy="${y}" r="14" fill="#ff5c8a" stroke="#fff" stroke-width="3"/>
+    <text x="${x}" y="${y + 5}" text-anchor="middle">${s.no}</text>
+    <text class="lbl" x="${x + 22}" y="${y + 5}">${H.esc(s.short)}</text></a>`; }).join('');
+
+/* 卡片 */
+const cards = document.getElementById('cards');
+cards.innerHTML = ST.map(s => { const st = status(s); return `<a class="card" href="station.html?id=${encodeURIComponent(s.id)}">
+  <img src="${s.poster}" alt="">
+  <div><div class="no">第 ${s.no} 站</div><h3>${H.esc(s.name)}</h3>
+  <div class="meta">${H.esc(s.dateText)}<br>${H.esc(s.venue)}<br>${H.esc(s.organizer)}</div>
+  <span class="tag ${st === 'up' ? 'up' : ''}">${stText[st]}</span>
+  <div class="cnt"><b id="c-${s.id}">0</b> 人打卡</div></div></a>`; }).join('') +
+  `<div class="ghost">下一站会在哪里？<br>马来西亚的某个角落，等你</div>`;
+
+/* 打卡人数 */
+if (H.ready) {
+  const counts = {};
+  const sum = () => document.getElementById('sPeople').textContent = Object.values(counts).reduce((a, b) => a + b, 0);
+  ST.forEach(s => H.ref(`stations/${s.id}/participants`).on('value', snap => {
+    counts[s.id] = snap.numChildren();
+    const el = document.getElementById('c-' + s.id); if (el) el.textContent = counts[s.id];
+    sum();
+  }));
+}
+}
+</script>
+</body>
+</html>

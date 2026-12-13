@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>这一站 · 热爱佛曲这条路</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--a:#ff5c8a;--b:#ffd6e2;--deep:#4a0f24}
+.hero{background:var(--b);color:var(--deep)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:10px;flex-wrap:wrap}
+.nav a{text-decoration:none;font-weight:700;font-size:14px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:center;padding:8px 0 36px}
+.kick{font:400 16px "ZCOOL KuaiLe";color:var(--a)}
+.hero h1{font-size:clamp(40px,7vw,72px);margin:6px 0 12px}
+.series{font-weight:700;margin-bottom:16px}
+.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:16px;margin-bottom:22px}
+.info dt{color:var(--a);font-weight:900}.info dd{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.acts a{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:900}
+.go{background:var(--a);color:#fff}.alt{background:#fff;color:var(--deep)}
+.poster{width:100%;border-radius:28px;box-shadow:0 24px 60px -24px #4a0f2466;transform:rotate(2deg)}
+.nums{background:var(--deep);color:#fff}
+.nums .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-block:20px}
+.nums b{display:block;font:400 clamp(28px,4vw,44px)/1 "ZCOOL KuaiLe";color:var(--b)}
+.nums span{font-size:13px;opacity:.8}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="stations.js"></script>
+<script src="deck.js"></script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav class="nav"><a href="index.html">← 热爱佛曲这条路</a><a id="live" href="#">投影模式</a></nav>
+    <div class="hgrid">
+      <div>
+        <div class="kick" id="kick"></div>
+        <h1 id="name"></h1>
+        <div class="series" id="series"></div>
+        <dl class="info" id="info"></dl>
+        <div class="acts">
+          <a class="go" id="join" href="#">扫码 / 加入互动</a>
+          <a class="alt" id="orgIG" target="_blank" rel="noopener"></a>
+          <a class="alt" id="shareIG" target="_blank" rel="noopener" hidden>追踪我们的 IG</a>
+        </div>
+      </div>
+      <img class="poster" id="poster" alt="这一站的海报">
+    </div>
+  </div>
+</header>
+<section class="nums"><div class="wrap">
+  <div><b id="nP">0</b><span>人打卡</span></div>
+  <div><b id="nH">0</b><span>颗爱心</span></div>
+  <div><b id="nC">0</b><span>次掌声</span></div>
+  <div><b id="nF">0</b><span>份心得</span></div>
+</div></section>
+
+<style>
+section.blk{padding:44px 0}
+.blk h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.blk .lead{color:var(--mute);margin:0 0 20px}
+.crowd{display:flex;flex-wrap:wrap;gap:10px}
+.who{display:flex;flex-direction:column;align-items:center;width:74px;font-size:12px;text-align:center}
+.who .av{width:58px;height:58px}
+.who span{margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+.empty{color:var(--mute);border:2px dashed var(--line);border-radius:20px;padding:22px;text-align:center}
+.fb{columns:3 260px;column-gap:16px}
+.note{break-inside:avoid;background:var(--b);border-radius:22px;padding:16px;margin-bottom:16px;color:var(--deep)}
+.note p{margin:0 0 12px;font-size:17px}
+.note .by{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.note .by .av{width:30px;height:30px}
+.soft{background:var(--soft)}
+</style>
+<section class="blk"><div class="wrap">
+  <h2>今晚的我们</h2><p class="lead">每一位扫码加入的人，都在这里留下自己的小样子</p>
+  <div class="crowd" id="crowd"></div>
+</div></section>
+
+<section class="blk soft"><div class="wrap">
+  <h2>心得 · 温暖的小句点</h2><p class="lead">大家留给这一站的话</p>
+  <div class="fb" id="fb"></div>
+</div></section>
+
+<style>
+.flow{display:grid;gap:0}
+.step{display:grid;grid-template-columns:70px 18px minmax(0,1fr);gap:12px}
+.step time{font:400 20px "ZCOOL KuaiLe";color:var(--a);text-align:right;padding-top:2px}
+.dot{position:relative}.dot::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:4px;background:var(--b)}
+.dot::after{content:"";position:absolute;left:1px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--a)}
+.step .c{padding-bottom:22px}
+.step h3{font-size:22px}
+.step .s{font-weight:900;margin:4px 0}
+.step .w{color:var(--mute);font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.song{border-radius:20px;margin-bottom:10px;overflow:hidden;border:2px solid var(--line)}
+.song summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 16px;font-weight:900;min-height:56px}
+.song summary::-webkit-details-marker{display:none}
+.song .sw{width:14px;height:14px;border-radius:50%;flex:none}
+.song small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.song .ly{padding:0 18px 16px 42px}
+.song .sec{font-size:12px;font-weight:900;color:var(--a);margin-top:10px}
+.song .ly p{margin:2px 0;white-space:pre-line}
+</style>
+<section class="blk"><div class="wrap cols">
+  <div><h2>流程</h2><p class="lead">今晚这样走</p><div class="flow" id="flow"></div></div>
+  <div><h2>歌单 · 歌词</h2><p class="lead">点开歌名看歌词</p><div id="songs"></div></div>
+</div></section>
+
+<style>
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.qbox{background:var(--soft);border-radius:24px;padding:18px}
+.qbox h3{font-size:20px;margin-bottom:12px}
+.bar{margin:8px 0}.bar .l{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.bar .t{height:12px;background:#fff;border-radius:99px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--a);border-radius:99px}
+.ans{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:15px}
+.ans .av{width:28px;height:28px}
+.wall{display:flex;flex-wrap:wrap;gap:8px}
+.msg{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;font-size:15px}
+.msg .av{width:30px;height:30px}
+.gal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;align-items:start}
+.gal img{width:100%;border-radius:20px}
+footer{background:var(--deep);color:#fff;padding:24px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;opacity:.85}
+@media(max-width:760px){.hgrid,.cols,.gal{grid-template-columns:minmax(0,1fr)}.poster{max-width:360px;margin:0 auto;transform:none}.nums .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="blk soft"><div class="wrap">
+  <h2>现场互动</h2><p class="lead">问答、投票和互动墙上的话</p>
+  <div class="qa" id="qa"></div>
+  <h3 style="font-size:22px;margin:28px 0 12px">互动墙</h3>
+  <div class="wall" id="wall"></div>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <h2>海报与流程表</h2><p class="lead">这一站的原始资料</p>
+  <div class="gal"><img id="gPoster" alt="海报"><img id="gFlow" alt="流程表"></div>
+</div></section>
+<footer><div class="wrap"><span id="fOrg"></span><span id="fContact"></span></div></footer>
+
+<script>
+{
+const id = H.q('id') || 'ukm-2026';
+const S = H.station(id);
+document.title = S.name + ' · 热爱佛曲这条路';
+document.documentElement.style.setProperty('--a', S.theme.a);
+document.documentElement.style.setProperty('--b', S.theme.b);
+document.documentElement.style.setProperty('--deep', S.theme.ink);
+const $ = x => document.getElementById(x);
+$('kick').textContent = `第 ${S.no} 站 · ${S.short}`;
+$('name').textContent = S.name;
+$('series').textContent = S.series;
+$('info').innerHTML = [['日期', S.dateText], ['时间', S.time], ['地点', S.venue], ['主办', S.organizer], ['福利', S.perks]]
+  .map(([a, b]) => `<dt>${a}</dt><dd>${H.esc(b)}</dd>`).join('');
+$('join').href = 'join.html?id=' + id;
+$('live').href = 'live.html?id=' + id;
+$('orgIG').href = S.organizerIG; $('orgIG').textContent = '主办 IG ' + S.organizerIGText;
+const ig = S.shareIG || window.JOURNEY.ig;
+if (ig) { $('shareIG').href = ig; $('shareIG').hidden = false; }
+$('poster').src = $('gPoster').src = S.poster;
+$('gFlow').src = S.flowImg;
+$('fOrg').textContent = S.organizer;
+$('fContact').textContent = '联系人：' + S.contacts;
+
+$('flow').innerHTML = S.flow.map(f => `<div class="step"><time>${f.t}</time><div class="dot"></div><div class="c">
+  <h3>${H.esc(f.title)}</h3><div class="s">${H.esc(f.songs)}</div><div class="w">${H.esc(f.who)}</div></div></div>`).join('');
+
+let deck = [], answers = {};
+const people = {};
+H.watchDeck(id, d => {
+  deck = d;
+  $('songs').innerHTML = H.songsOf(d).map(s => `<details class="song"><summary><span class="sw" style="background:${H.esc(s.color || S.theme.a)}"></span>
+    <span>${H.esc(s.song)}<small>${H.esc(s.by)}</small></span></summary><div class="ly">
+    ${s.parts.map(p => `<div class="sec">${H.esc(p.sec)}</div><p>${H.esc(p.text)}</p>`).join('')}</div></details>`).join('');
+  drawQA();
+});
+
+const av = (uid, a) => `<span class="av">${H.avatar(a || (people[uid] || {}).av)}</span>`;
+const nm = (uid, n) => H.esc(n || (people[uid] || {}).name || '朋友');
+
+function drawQA() {
+  const qs = deck.filter(s => s.type === 'question');
+  if (!qs.length) { $('qa').innerHTML = ''; return; }
+  $('qa').innerHTML = qs.map(q => {
+    const a = Object.entries(answers[q.id] || {});
+    if (q.kind === 'poll') {
+      const tot = a.length || 1;
+      return `<div class="qbox"><h3>${H.esc(q.q)}</h3>${(q.options || []).map((o, i) => {
+        const n = a.filter(([, v]) => v.opt === i).length;
+        return `<div class="bar"><div class="l"><span>${H.esc(o)}</span><span>${n}</span></div><div class="t"><i style="width:${n / tot * 100}%"></i></div></div>`; }).join('')}</div>`;
+    }
+    return `<div class="qbox"><h3>${H.esc(q.q)}</h3>${a.length ? a.slice(-30).map(([u, v]) => `<div class="ans">${av(u)}<div><b>${nm(u)}</b><br>${H.esc(v.text)}</div></div>`).join('') : '<div class="empty">还没有回答</div>'}</div>`;
+  }).join('');
+}
+
+if (!H.ready) {
+  $('crowd').innerHTML = $('fb').innerHTML = $('wall').innerHTML = '<div class="empty">互动资料会在活动开始后出现在这里</div>';
+} else {
+  const R = p => H.ref(`stations/${id}/${p}`);
+  R('participants').on('value', s => {
+    const v = s.val() || {};
+    Object.assign(people, v);
+    const list = Object.entries(v).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+    $('nP').textContent = list.length;
+    $('crowd').innerHTML = list.length ? list.map(([u, p]) => `<div class="who">${av(u, p.av)}<span>${H.esc(p.name)}</span></div>`).join('')
+      : '<div class="empty">还没有人打卡，第一个就是你</div>';
+    drawQA();
+  });
+  R('tally').on('value', s => { const t = s.val() || {}; $('nH').textContent = t.heart || 0; $('nC').textContent = t.clap || 0; });
+  R('feedback').on('value', s => {
+    const v = Object.entries(s.val() || {}).filter(([, f]) => !f.hidden).sort((a, b) => b[1].t - a[1].t);
+    $('nF').textContent = v.length;
+    $('fb').innerHTML = v.length ? v.map(([u, f]) => `<div class="note"><p>${H.esc(f.text)}</p><div class="by">${av(u)}${nm(u, f.name)}</div></div>`).join('')
+      : '<div class="empty">活动最后，大家写下的心得会出现在这里</div>';
+  });
+  R('answers').on('value', s => { answers = s.val() || {}; drawQA(); });
+  R('messages').orderByChild('t').limitToLast(200).on('value', s => {
+    const v = Object.values(s.val() || {}).filter(m => !m.hidden);
+    $('wall').innerHTML = v.length ? v.map(m => `<span class="msg">${av(m.uid)}${H.esc(m.text)}</span>`).join('') : '<div class="empty">还没有留言</div>';
+  });
+}
+}
+</script>
+</body>
+</html>
