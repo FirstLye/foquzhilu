@@ -18,6 +18,9 @@
     const out = []; let cur = null;
     deck.forEach(s => {
       if (s.type === 'song') { cur = { song: s.song, by: s.by, color: s.color, parts: [] }; out.push(cur); }
+      else if (s.type === 'photo' && s.song && (!cur || cur.song !== s.song)) {
+        cur = { song: s.song, by: '', color: '', parts: ((window.SONG_LYRICS || {})[s.song] || []).map(([sec, text]) => ({ sec, text })) }; out.push(cur);
+      }
       else if (s.type === 'lyric' && cur) {
         if (!cur.parts.some(p => p.text === s.text)) cur.parts.push({ sec: s.sec, text: s.text });
       }

@@ -241,8 +241,8 @@ if (!H.ready) {
       : '<div class="empty">活动最后，大家写下的心得会出现在这里</div>';
   });
   R('answers').on('value', s => { answers = s.val() || {}; drawQA(); });
-  R('images').on('value', s => {
-    const v = Object.values(s.val() || {}).filter(x => x && typeof x.d === 'string' && x.d.startsWith('data:image/')).sort((a, b) => (a.t || 0) - (b.t || 0));
+  R('images').orderByChild('kind').equalTo(null).on('value', s => {
+    const v = Object.values(s.val() || {}).filter(x => x && x.kind !== 'slide' && typeof x.d === 'string' && x.d.startsWith('data:image/')).sort((a, b) => (a.t || 0) - (b.t || 0));
     $('albumSec').hidden = !v.length;
     $('album').innerHTML = v.map(x => `<figure><img src="${x.d}" alt="" loading="lazy">${x.cap ? `<figcaption>${H.esc(x.cap)}</figcaption>` : ''}</figure>`).join('');
   });

@@ -52,6 +52,8 @@ window.STATIONS = [
 
 /* ---------- 歌词（只放歌词，一段一张 slide） ---------- */
 const S = (song, sec, text, extra) => Object.assign({ type: 'lyric', song, sec, text }, extra || {});
+/* 从 Canva《佛曲分享 [佛乐禅修的美]》直接拷贝的页面（图片存在数据库 images/cvNNN） */
+const CV = (song, from, to) => Array.from({ length: to - from + 1 }, (_, i) => ({ type: 'photo', full: true, song, img: 'cv' + String(from + i).padStart(3, '0') }));
 const T = (song, by, extra) => Object.assign({ type: 'song', song, by: by || '' }, extra || {});
 
 const L = {
@@ -100,15 +102,18 @@ const L = {
   m5: 'Sabbe ariya Sabbe anariya\nSabbe deva Sabbe manussa\nSabbe vinipatika'
 };
 
+window.SONG_LYRICS = {
+  '微笑': [['Verse 1', L.smile_v1], ['Verse 2', L.smile_v2], ['Pre-Chorus', L.smile_pc], ['Chorus', L.smile_c1], ['Chorus', L.smile_c2]],
+  '生命中的朋友': [['Verse', L.friend_v], ['Chorus', L.friend_c1], ['Chorus', L.friend_c2]],
+  '与法同行': [['Verse', L.yf_v], ['Chorus', L.yf_c], ['Final Chorus', L.yf_fc]],
+  'The Chant of Metta': [['1', L.m1], ['2', L.m2], ['3', L.m3], ['4', L.m4], ['5', L.m5]]
+};
+
 window.DEFAULT_DECKS = {
   'ukm-2026': [
     { type: 'cover', title: 'UKM与三宝相遇', sub: '热爱佛曲这条路 · 第一站', note: '扫码加入，做你的专属小头像，给我们爱心和掌声' },
 
-    T('微笑 + 生命中的朋友', 'Remix · 全员大合唱', { color: '#ff8a3d' }),
-    S('微笑', 'Verse 1', L.smile_v1), S('微笑', 'Verse 2', L.smile_v2), S('微笑', 'Pre-Chorus', L.smile_pc),
-    S('微笑', 'Chorus', L.smile_c1), S('微笑', 'Chorus', L.smile_c2), S('微笑', 'Pre-Chorus', L.smile_pc),
-    S('生命中的朋友', 'Verse', L.friend_v), S('生命中的朋友', 'Chorus', L.friend_c1), S('生命中的朋友', 'Chorus', L.friend_c2),
-    S('生命中的朋友', 'Chorus', L.friend_c1), S('生命中的朋友', 'Chorus', L.friend_c2), S('生命中的朋友', 'Ending', L.friend_end),
+    ...CV('微笑', 3, 11), ...CV('微笑', 13, 21), ...CV('生命中的朋友', 22, 33),
 
     { type: 'talk', title: 'Ehipassiko', sub: '来亲身体验 · 来看', speaker: 'Yikming', body: '中学时被朋友“骗”去皈依的那一天……' },
     T('Ehipassiko', '全员大合唱', { color: '#2bb3a3' }),
@@ -145,17 +150,13 @@ window.DEFAULT_DECKS = {
     S('初心', 'Chorus', L.cx_c1), S('初心', 'Chorus', L.cx_c2), S('初心', 'Ending', L.cx_end),
 
     { type: 'talk', title: '法侣与承担', sub: '理事 to 法侣', speaker: 'Yu En', body: '从服务中的挑战、成长，到与法侣们携手同行' },
-    T('与法同行', '全员大合唱', { color: '#00a86b' }),
-    S('与法同行', 'Verse', L.yf_v), S('与法同行', 'Chorus', L.yf_c),
-    S('与法同行', 'Verse', L.yf_v), S('与法同行', 'Chorus', L.yf_c), S('与法同行', 'Final Chorus', L.yf_fc),
+    ...CV('与法同行', 67, 78),
 
     T('稻、树林和风', '全员大合唱 · 词：张迦美 曲：许振利', { color: '#7aa63b' }),
     S('稻、树林和风', 'Verse 1', L.dao_v1), S('稻、树林和风', 'Verse 2', L.dao_v2),
     S('稻、树林和风', 'Chorus', L.dao_c), S('稻、树林和风', 'Chorus', L.dao_c), S('稻、树林和风', 'Outro', L.dao_o),
 
-    T('The Chant of Metta', '慈心回向 · 全员大合唱', { color: '#e8a33d' }),
-    S('Metta', '1', L.m1), S('Metta', '2', L.m2), S('Metta', '3', L.m3),
-    S('Metta', '4', L.m4), S('Metta', '5', L.m5), S('Metta', '6', L.m3),
+    ...CV('The Chant of Metta', 80, 87),
 
     { type: 'feedback', title: '今晚的小句点', sub: '写下一句心得，留给今晚，也留给以后的自己' },
     { type: 'end', title: '谢谢你来', sub: '我们下一站见' }

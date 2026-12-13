@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>投影 · 热爱佛曲这条路</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
 <style>
 :root{--c:#ff5c8a;--deep:#4a0f24}
@@ -18,10 +18,30 @@ html,body{height:100%;overflow:hidden;background:#140812}
 .phx .blur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.55)}
 .phx img{position:relative;max-width:94vw;max-height:82vh;border-radius:18px;box-shadow:0 30px 80px #0008;object-fit:contain}
 .cap{position:absolute;left:0;right:0;bottom:4vh;text-align:center;font:400 clamp(22px,3vw,52px) "ZCOOL KuaiLe";text-shadow:0 4px 20px #000a}
+.L{position:absolute;inset:0;color:var(--ink);text-align:center;text-shadow:none;overflow:hidden}
+.L svg{display:block;width:100%;height:100%}
+.lt{font:400 var(--fs,5vw)/1.5 "ZCOOL QingKe HuangYou","ZCOOL KuaiLe","Noto Sans SC",sans-serif;white-space:pre-line}
+.lt.big{font-size:var(--fs,9vw);line-height:1.1}
+.by{font:700 clamp(14px,1.6vw,28px) "Noto Sans SC",sans-serif;margin-top:2vh;opacity:.85}
+.split{background:var(--a)}
+.split .lp{position:absolute;left:1.6vw;top:1.6vw;bottom:1.6vw;width:50%;display:grid;justify-items:center;align-content:start;padding:9vh 2vw 2vw}
+.split .rp{position:absolute;right:1.6vw;top:1.6vw;bottom:1.6vw;width:calc(48.4% - 3.2vw);background:var(--b);overflow:hidden}
+.bar .top{position:absolute;left:0;right:0;top:0;bottom:var(--bh);background-color:var(--a);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:3.2vw 3.2vw}
+.bar .bt{position:absolute;left:0;right:0;bottom:0;height:var(--bh);background:#fff;display:grid;justify-items:center;align-content:start;color:#1b1b1b;padding:3vh 4vw 1vh}
+.bar .lt{font-family:"Noto Sans SC",sans-serif;font-weight:500;line-height:1.55}
+.bar .lt.big{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif;font-weight:400}
+.bar .tag{position:absolute;left:3vw;top:3vh;background:#fff;color:var(--ink);border-radius:99px;padding:.3em 1em;font:700 clamp(14px,1.4vw,24px) "Noto Sans SC"}
+.soft{background:radial-gradient(40% 55% at 12% 18%,var(--b),transparent 70%),radial-gradient(45% 60% at 88% 85%,var(--c),transparent 70%),radial-gradient(55% 60% at 70% 15%,var(--a),transparent 70%),radial-gradient(40% 50% at 25% 90%,var(--a),transparent 70%),#f7f4f8}
+.soft .fr{position:absolute;inset:0;pointer-events:none}
+.soft .tt{position:absolute;right:7vw;top:6vh;font:400 clamp(24px,3.2vw,56px) "ZCOOL QingKe HuangYou";border-bottom:2px solid currentColor;padding:0 1vw .6vh}
+.soft .mid2{position:absolute;inset:15vh 8vw 22vh;display:grid;justify-items:center;align-content:start}
+.fullimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #slide{position:relative;z-index:1;width:min(92vw,160vh);text-align:center;padding:4vh 4vw;animation:in .45s ease}
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .top{position:absolute;left:3vw;top:3vh;display:flex;gap:12px;align-items:center;font-weight:900;font-size:clamp(14px,1.6vw,26px);opacity:.92}
 .top .pill{background:#ffffff2e;border-radius:99px;padding:4px 16px}
+.singing #slide{align-self:start;margin-top:9vh}
+.singing #slide .ly{margin-top:0}
 .ly{font:400 var(--fs,6vw)/1.45 "ZCOOL KuaiLe","Noto Sans SC",sans-serif;white-space:pre-line;text-shadow:0 4px 30px #0003}
 .big{font:400 clamp(48px,11vw,190px)/1.05 "ZCOOL KuaiLe",sans-serif}
 .mid{font:400 clamp(28px,5vw,84px)/1.15 "ZCOOL KuaiLe",sans-serif}
@@ -144,6 +164,48 @@ const sceneFor = (s, i) => {
   return window.TYPE_SCENE[s.type] || 'none';
 };
 let curScene = '';
+const layFor = (s, i) => {
+  if (s.type !== 'lyric' && s.type !== 'song') return null;
+  const song = s.type === 'song' ? s.song : songAt(i);
+  const conf = Object.assign({}, window.SONG_LAYOUT[song] || window.SONG_LAYOUT[s.song] || {});
+  conf.lay = s.layout || conf.lay || 'scene';
+  if (conf.lay === 'scene') return null;
+  const c = s.color || colorAt(i);
+  conf.a = conf.a || (conf.lay === 'split' ? '#ffd23f' : conf.lay === 'bar' ? '#d7eef7' : '#ffe3ef');
+  conf.b = conf.b || (conf.lay === 'split' ? '#8fd3f4' : '#e9e4ff'); conf.c = conf.c || '#dff4ff';
+  conf.ink = conf.ink || '#2a1530'; conf.grid = conf.grid || 'rgba(255,255,255,.6)';
+  conf.scene = s.scene || window.SONG_SCENE[song] || 'notes';
+  return conf;
+};
+const PANEL_VIEW = { wheel: '1020 400 760 760', stars: '420 120 760 780', sun: '1000 -40 760 760', path: '420 300 760 600', listen: '420 300 760 600', lake: '840 120 760 760', rainbow: '0 140 900 760', mountain: '400 300 800 600', paddy: '980 300 620 600', lotus: '420 400 760 500', notes: '900 300 700 700', heart: '0 400 800 500' };
+function fitFs(text, wv, hv) { const lines = text.split('\n'); const wid = l => [...l].reduce((n, c) => n + (/[\u0000-\u024f]/.test(c) ? .55 : 1), 0);
+  const longest = Math.max(...lines.map(wid), 4); return Math.min(wv / longest, hv / (lines.length * 1.6), 7); }
+function fitBox(text, Wv, Hv, max) { const lines = text.split('\n'); const wid = l => [...l].reduce((n, c) => n + (/[\u0000-\u024f]/.test(c) ? .55 : 1), 0);
+  for (let fs = max; fs > 1.6; fs -= .1) { const per = Wv / fs; let n = 0; for (const l of lines) n += Math.max(1, Math.ceil(wid(l) / per)); if (n * fs * 1.55 <= Hv) return +fs.toFixed(2); } return 1.6; }
+function layHTML(s, L) {
+  const sv = (window.SCENES[L.scene] || window.SCENES.none).svg;
+  const isT = s.type === 'song', text = isT ? s.song : s.text;
+  const st = `--a:${L.a};--b:${L.b};--c:${L.c};--ink:${L.ink};--grid:${L.grid}`;
+  if (L.lay === 'split') {
+    const fs = isT ? fitBox(text, 40, 30, 9) : fitBox(text, 40, 46, 5.6);
+    return `<div class="L split" style="${st}"><div class="lp"><div><div class="lt ${isT ? 'big' : ''}" style="--fs:min(${fs}vw,${fs * 1.75}vh)">${H.esc(text)}</div>${isT && s.by ? `<div class="by">${H.esc(s.by)}</div>` : ''}</div></div>
+      <div class="rp"><svg viewBox="${PANEL_VIEW[L.scene] || '400 100 800 800'}" preserveAspectRatio="xMidYMid slice" style="color:${L.ink};--face:${L.b}">${sv}</svg></div></div>`;
+  }
+  if (L.lay === 'bar') {
+    const n = text.split('\n').length, bh = isT ? 34 : Math.min(30 + n * 5, 52);
+    const fs = isT ? 5.5 : fitBox(text, 88, bh / 100 * 56.25 * .82, 4);
+    return `<div class="L bar" style="${st};--bh:${bh}%"><div class="top"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" style="color:${L.ink};--face:${L.a}">${sv}</svg></div>
+      ${isT ? '' : `<div class="tag">${H.esc(s.song)} · ${H.esc(s.sec || '')}</div>`}
+      <div class="bt"><div><div class="lt ${isT ? 'big' : ''}" style="--fs:min(${fs}vw,${fs * 1.75}vh)">${H.esc(text)}</div>${isT && s.by ? `<div class="by">${H.esc(s.by)}</div>` : ''}</div></div></div>`;
+  }
+  const fs = isT ? fitBox(text, 70, 24, 9) : fitBox(text, 76, 38, 5.2);
+  const star = (x, y, r) => `<path d="M${x} ${y - r}L${x + r * .25} ${y - r * .25}L${x + r} ${y}L${x + r * .25} ${y + r * .25}L${x} ${y + r}L${x - r * .25} ${y + r * .25}L${x - r} ${y}L${x - r * .25} ${y - r * .25}z" fill="currentColor"/>`;
+  return `<div class="L soft" style="${st}"><svg class="fr" viewBox="0 0 1600 900" preserveAspectRatio="none" style="color:${L.ink}"><g fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M70 330V40H330"/><path d="M110 380V80H300" opacity=".6"/><path d="M1530 570V860H1270"/><path d="M1490 520V820H1300" opacity=".6"/><path d="M130 830H500"/><path d="M1100 70H1470"/></g>
+      ${star(70, 40, 14)}${star(330, 40, 9)}${star(1530, 860, 14)}${star(1270, 860, 9)}${star(500, 830, 9)}${star(1100, 70, 9)}</svg>
+    ${isT ? '' : `<div class="tt">${H.esc(s.song)}</div>`}
+    <div class="mid2"><div><div class="lt ${isT ? 'big' : ''}" style="--fs:min(${fs}vw,${fs * 1.75}vh)">${H.esc(text)}</div>${isT && s.by ? `<div class="by">${H.esc(s.by)}</div>` : ''}</div></div></div>`;
+}
 $('tl').textContent = S.name;
 H.qr($('qr'), H.joinUrl(id), Math.max(110, Math.min(200, innerHeight * .2)));
 
@@ -165,17 +227,24 @@ function render() {
   document.documentElement.style.setProperty('--c', s.type === 'cover' || s.type === 'end' || s.type === 'feedback' || s.type === 'wall' || s.type === 'question' || s.type === 'talk' ? S.theme.a : colorAt(idx));
   if (s.type === 'talk') document.documentElement.style.setProperty('--c', '#4a0f24');
   $('tsec').hidden = s.type !== 'lyric';
+  document.querySelector('.top').style.display = (s.type === 'photo' || layFor(s, idx)) ? 'none' : '';
   $('tl').textContent = s.type === 'lyric' ? s.song : S.name;
   $('tsec').textContent = s.sec || '';
   $('prog').style.width = ((idx + 1) / deck.length * 100) + '%';
-  $('corner').style.display = (s.type === 'cover' || !showQR) ? 'none' : '';
-  const sc = s.bg || s.type === 'photo' ? 'none' : sceneFor(s, idx);
+  const songSlide = s.type === 'lyric' || s.type === 'song' || (s.type === 'photo' && s.song);
+  $('corner').style.display = (s.type === 'cover' || songSlide || !showQR) ? 'none' : '';
+  const LAY = s.bg ? null : layFor(s, idx);
+  const sc = s.bg || s.type === 'photo' || LAY ? 'none' : sceneFor(s, idx);
+  document.body.classList.toggle('singing', s.type === 'lyric' && !LAY);
+
   if (sc !== curScene) { curScene = sc; const def = window.SCENES[sc] || window.SCENES.none; $('scene').innerHTML = def.svg ? `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">${def.svg}</svg>` : ''; }
   const bgk = s.bg || ''; $('bgimg').dataset.k = bgk;
   if (!bgk) $('bgimg').classList.remove('on');
   else getImg(bgk).then(d => { if ($('bgimg').dataset.k !== bgk) return; if (d) { $('bgimg').style.backgroundImage = `url("${d}")`; $('bgimg').classList.add('on'); } });
   const el = $('slide'); let h = '';
-  if (s.type === 'cover') h = `<div class="sm">${H.esc(s.sub)}</div><div class="big">${H.esc(s.title)}</div><div class="qrbig" id="qrb"></div><div class="sm">${H.esc(s.note || '')}</div>`;
+  if (LAY) h = layHTML(s, LAY);
+  else if (s.type === 'photo' && s.full) h = `<div id="phbox"></div>`;
+  else if (s.type === 'cover') h = `<div class="sm">${H.esc(s.sub)}</div><div class="big">${H.esc(s.title)}</div><div class="qrbig" id="qrb"></div><div class="sm">${H.esc(s.note || '')}</div>`;
   else if (s.type === 'song') h = `<div class="sm">♪ 下一首</div><div class="big">${H.esc(s.song)}</div><div class="sm">${H.esc(s.by || '')}</div>`;
   else if (s.type === 'lyric') {
     const lines = s.text.split('\n'); const wid = l => [...l].reduce((n, c) => n + (/[\u0000-\u024f]/.test(c) ? .55 : 1), 0); const longest = Math.max(...lines.map(wid));
@@ -191,8 +260,11 @@ function render() {
   if (el.dataset.k !== s.k) { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; }
   el.dataset.k = s.k; el.innerHTML = h;
   if (s.type === 'cover') H.qr($('qrb'), H.joinUrl(id), Math.min(innerHeight * .3, 300));
-  if (s.type === 'photo') getImg(s.img).then(d => { const b = $('phbox'); if (b && d) b.innerHTML = `<div class="blur" style="background-image:url('${d}')"></div><img src="${d}" alt="">`; });
-  el.style.width = s.type === 'photo' ? '100vw' : ''; el.style.height = s.type === 'photo' ? '100vh' : ''; el.style.padding = s.type === 'photo' ? '0' : '';
+  if (s.type === 'photo') getImg(s.img).then(d => { const b = $('phbox'); if (!b || !d || deck[idx] !== s) return;
+    b.innerHTML = s.full ? `<img class="fullimg" src="${d}" alt="">` : `<div class="blur" style="background-image:url('${d}')"></div><img src="${d}" alt="">`; });
+  const fullSlide = s.type === 'photo' || !!LAY;
+  el.style.width = fullSlide ? '100vw' : ''; el.style.height = fullSlide ? '100vh' : ''; el.style.padding = fullSlide ? '0' : '';
+  for (let j = idx + 1; j < Math.min(deck.length, idx + 4); j++) if (deck[j].type === 'photo') getImg(deck[j].img);
   drawLive(); drawList();
 }
 function drawLive() {
@@ -290,6 +362,7 @@ function editor(i) {
     else if (t === 'poll') h = F('q', '问题', s.q) + F('options', '选项（一行一个）', (s.options || []).join('\n'), 1);
     else if (t === 'photo') h = `<label>照片<input type="file" id="e_file" accept="image/*"></label><div id="e_prev"></div>` + F('caption', '照片说明（可留空）', s.caption);
     else h = F('title', '标题', s.title) + F('sub', '副标题', s.sub);
+    if (t === 'lyric' || t === 'song') h += `<label>版式<select id="e_layout"><option value="">自动（跟着歌）</option>${Object.entries(window.LAYOUTS).map(([k, v]) => `<option value="${k}" ${s.layout === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`;
     if (t !== 'photo') h += `<label>插图<select id="e_scene"><option value="">自动（跟着歌）</option>${Object.entries(window.SCENES).map(([k, v]) => `<option value="${k}" ${s.scene === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>
       <label>背景照片（可选，会盖过插图）<input type="file" id="e_file" accept="image/*"></label><div id="e_prev"></div>`;
     $('e_f').innerHTML = h;
@@ -312,6 +385,8 @@ function editor(i) {
     else if (t === 'photo') Object.assign(n, { type: 'photo', caption: v('caption') || '' });
     else Object.assign(n, { type: t, title: v('title'), sub: v('sub') });
     if (t !== 'photo' && v('scene')) n.scene = v('scene');
+    if (v('layout')) n.layout = v('layout');
+    if (t === 'photo' && s.full) { n.full = true; if (s.song) n.song = s.song; }
     const old = t === 'photo' ? s.img : s.bg;
     let key = pend === null ? old : (pend ? 'i' + Date.now() : '');
     if (t === 'photo' && !key) { H.toast('请先选一张照片'); return; }

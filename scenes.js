@@ -1,6 +1,6 @@
 /* 每首歌的插图场景（白色半透明线条，叠在歌的颜色上，会轻轻动） */
 (function () {
-  const W = 'fill="#fff"', L = 'fill="none" stroke="#fff" stroke-linecap="round"';
+  const W = 'fill="currentColor"', L = 'fill="none" stroke="currentColor" stroke-linecap="round"';
   const stars = (n, seed) => { let s = seed, o = ''; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
     for (let i = 0; i < n; i++) o += `<circle class="tw" style="animation-delay:${(r() * 3).toFixed(2)}s" cx="${(r() * 1600) | 0}" cy="${(r() * 420) | 0}" r="${(1.5 + r() * 3).toFixed(1)}" ${W}/>`; return o; };
   const cloud = (x, y, s, d) => `<g class="drift" style="animation-duration:${d}s"><g transform="translate(${x} ${y}) scale(${s})" ${W} opacity=".55"><circle cx="0" cy="0" r="40"/><circle cx="45" cy="-18" r="52"/><circle cx="100" cy="0" r="42"/><rect x="-40" y="0" width="182" height="40" rx="20"/></g></g>`;
@@ -17,7 +17,7 @@
     none: { name: '无插图', svg: '' },
     notes: { name: '音符唱片', svg: `<g class="spin" style="transform-origin:1450px 820px"><circle cx="1450" cy="820" r="260" ${W} opacity=".12"/><circle cx="1450" cy="820" r="200" ${L} stroke-width="3" opacity=".25"/><circle cx="1450" cy="820" r="140" ${L} stroke-width="3" opacity=".25"/><circle cx="1450" cy="820" r="55" ${W} opacity=".4"/></g>${notes(7)}` },
     sun: { name: '太阳微笑', svg: `<g class="spin" style="transform-origin:1380px 190px">${Array.from({ length: 16 }, (_, i) => `<rect x="1374" y="-30" width="12" height="80" rx="6" ${W} opacity=".45" transform="rotate(${i * 22.5} 1380 190)"/>`).join('')}</g>
-      <circle cx="1380" cy="190" r="120" ${W} opacity=".55"/><circle cx="1345" cy="170" r="10" fill="currentColor"/><circle cx="1415" cy="170" r="10" fill="currentColor"/><path d="M1335 215q45 40 90 0" stroke="currentColor" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <circle cx="1380" cy="190" r="120" ${W} opacity=".55"/><circle cx="1345" cy="170" r="10" fill="var(--face,#ff8a3d)"/><circle cx="1415" cy="170" r="10" fill="var(--face,#ff8a3d)"/><path d="M1335 215q45 40 90 0" stroke="var(--face,#ff8a3d)" stroke-width="10" fill="none" stroke-linecap="round"/>
       ${cloud(120, 160, 1, 38)}${cloud(-200, 320, .7, 52)}
       <path d="M0 820Q400 700 800 800T1600 760V900H0z" ${W} opacity=".2"/><path d="M0 860Q500 780 1000 850T1600 830V900H0z" ${W} opacity=".25"/>` },
     path: { name: '小路远方', svg: `<path d="M0 640Q300 560 620 610T1600 560V900H0z" ${W} opacity=".14"/><path d="M0 720Q400 640 900 700T1600 670V900H0z" ${W} opacity=".2"/>
@@ -28,7 +28,7 @@
     wheel: { name: '法轮转转', svg: `<g class="spin" style="transform-origin:1400px 760px"><circle cx="1400" cy="760" r="300" ${L} stroke-width="22" opacity=".35"/><circle cx="1400" cy="760" r="70" ${W} opacity=".4"/>
       ${Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45} 1400 760)"><rect x="1392" y="460" width="16" height="230" ${W} opacity=".35"/><circle cx="1400" cy="440" r="22" ${W} opacity=".4"/></g>`).join('')}</g>
       <g class="spinr" style="transform-origin:180px 200px"><circle cx="180" cy="200" r="120" ${L} stroke-width="10" opacity=".25"/>${Array.from({ length: 8 }, (_, i) => `<rect x="176" y="90" width="8" height="80" ${W} opacity=".25" transform="rotate(${i * 45} 180 200)"/>`).join('')}</g>` },
-    lake: { name: '平静湖月', svg: `${stars(30, 11)}<circle cx="1250" cy="230" r="95" ${W} opacity=".6"/><circle cx="1290" cy="205" r="85" fill="currentColor" opacity=".25"/>
+    lake: { name: '平静湖月', svg: `${stars(30, 11)}<circle cx="1250" cy="230" r="95" ${W} opacity=".6"/><circle cx="1290" cy="205" r="85" fill="var(--face,#4aa3ff)" opacity=".5"/>
       <rect x="0" y="640" width="1600" height="260" ${W} opacity=".1"/><path d="M0 640H1600" ${L} stroke-width="3" opacity=".4"/>
       ${[0, 1, 2, 3].map(i => `<ellipse class="ripple" style="animation-delay:${i * 1.5}s" cx="1250" cy="${700 + i * 40}" rx="${200 + i * 80}" ry="${8 + i * 3}" ${L} stroke-width="3"/>`).join('')}
       ${[60, 110, 150, 1480, 1530].map((x, i) => `<g class="sway" style="transform-origin:${x}px 900px;animation-delay:${i * .4}s"><path d="M${x} 900Q${x + 10} 760 ${x - 5} 640" ${L} stroke-width="5" opacity=".5"/><ellipse cx="${x - 5}" cy="660" rx="9" ry="30" ${W} opacity=".5"/></g>`).join('')}` },
@@ -52,21 +52,32 @@
     '我苦 我乐 我转转念': 'wheel', '我苦我乐我转转念': 'wheel', '平静': 'lake', '明白': 'rainbow', '初心': 'stars',
     '与法同行': 'mountain', '稻、树林和风': 'paddy', 'The Chant of Metta': 'lotus', 'Metta': 'lotus'
   };
+  /* 版式：scene 插图满版 / split 左右分割 / bar 下方字条 / soft 柔和渐层 */
+  window.LAYOUTS = { scene: '插图满版', split: '左右分割（像《微笑》）', bar: '下方白色字条（像《无常》）', soft: '柔和渐层（像《与法同行》）' };
+  window.SONG_LAYOUT = {
+    'Ehipassiko': { lay: 'bar', a: '#c6ecf7', ink: '#1f7f8c', grid: '#9fd8ea' },
+    '聆听': { lay: 'soft', a: '#e9e4ff', b: '#ffe3ef', c: '#dff4ff', ink: '#3b2a6b' },
+    '我苦 我乐 我转转念': { lay: 'split', a: '#ffd23f', b: '#8fd3f4', ink: '#1d2b53' }, '我苦我乐我转转念': { lay: 'split', a: '#ffd23f', b: '#8fd3f4', ink: '#1d2b53' },
+    '平静': { lay: 'scene' },
+    '明白': { lay: 'soft', a: '#fff1c9', b: '#ffd9e8', c: '#d9f0ff', ink: '#5a2d82' },
+    '初心': { lay: 'split', a: '#ff9eb5', b: '#fff2b3', ink: '#5a1631' },
+    '稻、树林和风': { lay: 'bar', a: '#e2f5cf', ink: '#4f7f23', grid: '#c6e6a6' }
+  };
   window.TYPE_SCENE = { cover: 'notes', talk: 'lotus', question: 'heart', wall: 'heart', feedback: 'heart', end: 'notes', photo: 'none' };
   window.SCENE_CSS = `
-#scene{position:absolute;inset:0;pointer-events:none;color:var(--c)}
+#scene{position:absolute;inset:0;pointer-events:none;color:#fff}
 #scene svg{position:absolute;inset:0;width:100%;height:100%}
-#scene .spin{animation:spin 60s linear infinite}#scene .spinr{animation:spin 80s linear infinite reverse}
-#scene .tw{animation:tw 3s ease-in-out infinite}
-#scene .drift{animation:drift 40s linear infinite}
-#scene .float{animation:fl 6s ease-in-out infinite}
-#scene .pulse{animation:pu 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-#scene .wave{animation:wv 4s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
-#scene .ripple{animation:rp 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-#scene .sway{animation:sw 5s ease-in-out infinite}
-#scene .windl{animation:wd 7s linear infinite}
-#scene .dash{animation:da 3s linear infinite}
-#scene .fly{animation:fy 14s linear infinite}
+svg .spin{animation:spin 60s linear infinite}svg .spinr{animation:spin 80s linear infinite reverse}
+svg .tw{animation:tw 3s ease-in-out infinite}
+svg .drift{animation:drift 40s linear infinite}
+svg .float{animation:fl 6s ease-in-out infinite}
+svg .pulse{animation:pu 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+svg .wave{animation:wv 4s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+svg .ripple{animation:rp 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+svg .sway{animation:sw 5s ease-in-out infinite}
+svg .windl{animation:wd 7s linear infinite}
+svg .dash{animation:da 3s linear infinite}
+svg .fly{animation:fy 14s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes tw{50%{opacity:.2}}
 @keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1900px)}}
