@@ -11,7 +11,14 @@
 :root{--c:#ff5c8a;--deep:#4a0f24}
 html,body{height:100%;overflow:hidden;background:#140812}
 #stage{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--c) 85%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 55%,#140812) 100%);color:#fff;transition:background .6s;overflow:hidden}
-#slide{width:min(92vw,160vh);text-align:center;padding:4vh 4vw;animation:in .45s ease}
+#bgimg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .6s}
+#bgimg.on{opacity:1}
+#bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0006,#000a)}
+.phx{position:absolute;inset:0;display:grid;place-items:center}
+.phx .blur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.55)}
+.phx img{position:relative;max-width:94vw;max-height:82vh;border-radius:18px;box-shadow:0 30px 80px #0008;object-fit:contain}
+.cap{position:absolute;left:0;right:0;bottom:4vh;text-align:center;font:400 clamp(22px,3vw,52px) "ZCOOL KuaiLe";text-shadow:0 4px 20px #000a}
+#slide{position:relative;z-index:1;width:min(92vw,160vh);text-align:center;padding:4vh 4vw;animation:in .45s ease}
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .top{position:absolute;left:3vw;top:3vh;display:flex;gap:12px;align-items:center;font-weight:900;font-size:clamp(14px,1.6vw,26px);opacity:.92}
 .top .pill{background:#ffffff2e;border-radius:99px;padding:4px 16px}
@@ -31,10 +38,12 @@ html,body{height:100%;overflow:hidden;background:#140812}
 <script src="common.js"></script>
 <script src="stations.js"></script>
 <script src="deck.js"></script>
+<script src="scenes.js"></script>
 </head>
 <body>
 <div id="stage">
   <div class="top"><span id="tl"></span><span class="pill" id="tsec" hidden></span></div>
+  <div id="bgimg"></div><div id="scene"></div>
   <div id="slide"><div class="mid">载入中…</div></div>
 
 <style>
@@ -124,6 +133,17 @@ const S = H.station(id);
 const $ = x => document.getElementById(x);
 const R = p => H.ref(`stations/${id}/${p}`);
 document.title = '投影 · ' + S.name;
+{ const st = document.createElement('style'); st.textContent = window.SCENE_CSS; document.head.appendChild(st); }
+const imgs = {};
+const getImg = k => new Promise(res => { if (!k) return res(null); if (imgs[k]) return res(imgs[k]); if (!H.ready) return res(null);
+  R('images/' + k).once('value').then(s => { const v = s.val(); if (v && v.d) imgs[k] = v.d; res(imgs[k] || null); }, () => res(null)); });
+const songAt = i => { for (let j = i; j >= 0; j--) if (deck[j] && deck[j].type === 'song') return deck[j].song; return ''; };
+const sceneFor = (s, i) => {
+  if (s.scene) return s.scene;
+  if (s.type === 'song' || s.type === 'lyric') return window.SONG_SCENE[s.type === 'song' ? s.song : songAt(i)] || window.SONG_SCENE[s.song] || 'notes';
+  return window.TYPE_SCENE[s.type] || 'none';
+};
+let curScene = '';
 $('tl').textContent = S.name;
 H.qr($('qr'), H.joinUrl(id), Math.max(110, Math.min(200, innerHeight * .2)));
 
@@ -149,14 +169,20 @@ function render() {
   $('tsec').textContent = s.sec || '';
   $('prog').style.width = ((idx + 1) / deck.length * 100) + '%';
   $('corner').style.display = (s.type === 'cover' || !showQR) ? 'none' : '';
+  const sc = s.bg || s.type === 'photo' ? 'none' : sceneFor(s, idx);
+  if (sc !== curScene) { curScene = sc; const def = window.SCENES[sc] || window.SCENES.none; $('scene').innerHTML = def.svg ? `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">${def.svg}</svg>` : ''; }
+  const bgk = s.bg || ''; $('bgimg').dataset.k = bgk;
+  if (!bgk) $('bgimg').classList.remove('on');
+  else getImg(bgk).then(d => { if ($('bgimg').dataset.k !== bgk) return; if (d) { $('bgimg').style.backgroundImage = `url("${d}")`; $('bgimg').classList.add('on'); } });
   const el = $('slide'); let h = '';
   if (s.type === 'cover') h = `<div class="sm">${H.esc(s.sub)}</div><div class="big">${H.esc(s.title)}</div><div class="qrbig" id="qrb"></div><div class="sm">${H.esc(s.note || '')}</div>`;
   else if (s.type === 'song') h = `<div class="sm">♪ 下一首</div><div class="big">${H.esc(s.song)}</div><div class="sm">${H.esc(s.by || '')}</div>`;
   else if (s.type === 'lyric') {
-    const lines = s.text.split('\n'); const longest = Math.max(...lines.map(l => [...l].length));
+    const lines = s.text.split('\n'); const wid = l => [...l].reduce((n, c) => n + (/[\u0000-\u024f]/.test(c) ? .55 : 1), 0); const longest = Math.max(...lines.map(wid));
     const fs = Math.min(7.2, 84 / Math.max(longest, 10), 60 / (lines.length + 3.5));
     h = `<div class="ly" style="--fs:min(${fs}vw,${fs * 1.6}vh)">${H.esc(s.text)}</div>`;
   }
+  else if (s.type === 'photo') h = `<div class="phx" id="phbox"></div>${s.caption ? `<div class="cap">${H.esc(s.caption)}</div>` : ''}`;
   else if (s.type === 'talk') h = `<div class="sm">分享时间</div><div class="big">${H.esc(s.title)}</div><div class="sm">${H.esc(s.sub || '')}</div>${s.speaker ? `<div class="spk">${H.esc(s.speaker)}</div>` : ''}${s.body ? `<div class="sm">${H.esc(s.body)}</div>` : ''}`;
   else if (s.type === 'question') h = `<div class="mid">${H.esc(s.q)}</div><div class="sm">扫码在手机上${s.kind === 'poll' ? '投票' : '回答'}</div><div id="qa"></div>`;
   else if (s.type === 'wall') h = `<div class="mid">${H.esc(s.title)}</div><div class="sm">${H.esc(s.sub || '')}</div><div class="grid" id="wall"></div>`;
@@ -165,6 +191,8 @@ function render() {
   if (el.dataset.k !== s.k) { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; }
   el.dataset.k = s.k; el.innerHTML = h;
   if (s.type === 'cover') H.qr($('qrb'), H.joinUrl(id), Math.min(innerHeight * .3, 300));
+  if (s.type === 'photo') getImg(s.img).then(d => { const b = $('phbox'); if (b && d) b.innerHTML = `<div class="blur" style="background-image:url('${d}')"></div><img src="${d}" alt="">`; });
+  el.style.width = s.type === 'photo' ? '100vw' : ''; el.style.height = s.type === 'photo' ? '100vh' : ''; el.style.padding = s.type === 'photo' ? '0' : '';
   drawLive(); drawList();
 }
 function drawLive() {
@@ -210,7 +238,7 @@ $('tm').onclick = toggleMsgs;
 $('tq').onclick = () => { showQR = !showQR; $('tq').textContent = '二维码：' + (showQR ? '开' : '关'); render(); };
 
 /* 主持人面板：slides 列表与编辑 */
-const TYPES = [['lyric', '歌词'], ['song', '歌名'], ['talk', '分享'], ['question', '问答（文字）'], ['poll', '问答（投票）'], ['wall', '留言墙'], ['feedback', '心得'], ['end', '结尾']];
+const TYPES = [['photo', '照片'], ['lyric', '歌词'], ['song', '歌名'], ['talk', '分享'], ['question', '问答（文字）'], ['poll', '问答（投票）'], ['wall', '留言墙'], ['feedback', '心得'], ['end', '结尾']];
 function drawList() {
   $('dn').textContent = deck.length;
   $('list').innerHTML = deck.map((s, i) => `<div class="row ${i === idx ? 'cur' : ''}"><span class="n">${i + 1}</span>
@@ -234,6 +262,17 @@ $('list').addEventListener('click', e => {
 $('add').onclick = () => { if (need()) editor(-1); };
 $('reset').onclick = () => { if (need() && confirm('恢复成默认的 slides？你加减过的会消失。')) R('deck').remove(); };
 
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => {
+      let w = img.width, h = img.height, m = 1600; if (w > m || h > m) { const r = Math.min(m / w, m / h); w = Math.round(w * r); h = Math.round(h * r); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+      let q = .82, d = c.toDataURL('image/jpeg', q); while (d.length > 650000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+      if (d.length > 650000) { c.width = w / 1.5; c.height = h / 1.5; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); d = c.toDataURL('image/jpeg', .7); }
+      URL.revokeObjectURL(img.src); res(d);
+    }; img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
 function editor(i) {
   const s = i >= 0 ? deck[i] : { type: 'lyric', song: (deck[idx] || {}).song || '', sec: 'Verse', text: '' };
   const tv = s.type === 'question' && s.kind === 'poll' ? 'poll' : s.type;
@@ -249,9 +288,17 @@ function editor(i) {
     else if (t === 'talk') h = F('title', '主题', s.title) + F('sub', '副标题', s.sub) + F('speaker', '分享者', s.speaker) + F('body', '一句话', s.body);
     else if (t === 'question') h = F('q', '问题', s.q);
     else if (t === 'poll') h = F('q', '问题', s.q) + F('options', '选项（一行一个）', (s.options || []).join('\n'), 1);
+    else if (t === 'photo') h = `<label>照片<input type="file" id="e_file" accept="image/*"></label><div id="e_prev"></div>` + F('caption', '照片说明（可留空）', s.caption);
     else h = F('title', '标题', s.title) + F('sub', '副标题', s.sub);
+    if (t !== 'photo') h += `<label>插图<select id="e_scene"><option value="">自动（跟着歌）</option>${Object.entries(window.SCENES).map(([k, v]) => `<option value="${k}" ${s.scene === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>
+      <label>背景照片（可选，会盖过插图）<input type="file" id="e_file" accept="image/*"></label><div id="e_prev"></div>`;
     $('e_f').innerHTML = h;
+    const cur = t === 'photo' ? s.img : s.bg;
+    const prev = d => { $('e_prev').innerHTML = d ? `<img src="${d}" style="max-width:100%;border-radius:10px;margin-top:6px"><button type="button" class="lite" id="e_rm" style="margin-top:6px">移除照片</button>` : ''; if (d) $('e_rm').onclick = () => { pend = ''; prev(null); }; };
+    if (pend === null && cur) getImg(cur).then(prev); else if (pend) prev(pend);
+    $('e_file').onchange = async e => { const f = e.target.files[0]; if (!f) return; H.toast('处理照片中…'); pend = await shrink(f); prev(pend); };
   };
+  let pend = null;
   fields(); $('e_type').onchange = fields;
   $('e_x').onclick = () => $('editor').innerHTML = '';
   $('e_ok').onclick = () => {
@@ -262,10 +309,19 @@ function editor(i) {
     else if (t === 'talk') Object.assign(n, { type: 'talk', title: v('title'), sub: v('sub'), speaker: v('speaker'), body: v('body') });
     else if (t === 'question') Object.assign(n, { type: 'question', kind: 'text', id: s.id || ('q' + Date.now()), q: v('q') });
     else if (t === 'poll') Object.assign(n, { type: 'question', kind: 'poll', id: s.id || ('q' + Date.now()), q: v('q'), options: v('options').split('\n').map(x => x.trim()).filter(Boolean) });
+    else if (t === 'photo') Object.assign(n, { type: 'photo', caption: v('caption') || '' });
     else Object.assign(n, { type: t, title: v('title'), sub: v('sub') });
+    if (t !== 'photo' && v('scene')) n.scene = v('scene');
+    const old = t === 'photo' ? s.img : s.bg;
+    let key = pend === null ? old : (pend ? 'i' + Date.now() : '');
+    if (t === 'photo' && !key) { H.toast('请先选一张照片'); return; }
+    if (key) n[t === 'photo' ? 'img' : 'bg'] = key;
     const D = deck.slice();
     if (i >= 0) D[i] = n; else D.splice(idx + 1, 0, n);
-    save(D).then(() => { $('editor').innerHTML = ''; H.toast('已保存'); });
+    $('e_ok').disabled = true; $('e_ok').textContent = '保存中…';
+    (pend ? R('images/' + key).set({ d: pend, t: firebase.database.ServerValue.TIMESTAMP, cap: v('caption') || '' }).then(() => { imgs[key] = pend; }) : Promise.resolve())
+      .then(() => save(D)).then(() => { $('editor').innerHTML = ''; H.toast('已保存'); curScene = ''; render(); })
+      .catch(e => { H.toast('保存失败：' + (e.code || e.message || e)); $('e_ok').disabled = false; $('e_ok').textContent = '保存'; });
   };
   $('editor').scrollIntoView({ behavior: 'smooth' });
 }

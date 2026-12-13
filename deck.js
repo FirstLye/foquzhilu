@@ -11,9 +11,9 @@
     }, () => cb(def, false));
   };
   H.slideLabel = s => ({
-    cover: '封面', song: '歌名', lyric: '歌词', talk: '分享', question: '问答', wall: '留言墙', feedback: '心得', end: '结尾'
+    cover: '封面', photo: '照片', song: '歌名', lyric: '歌词', talk: '分享', question: '问答', wall: '留言墙', feedback: '心得', end: '结尾'
   }[s.type] || s.type);
-  H.slideTitle = s => s.type === 'lyric' ? `${s.song} · ${s.sec}` : (s.song || s.title || s.q || '');
+  H.slideTitle = s => s.type === 'lyric' ? `${s.song} · ${s.sec}` : s.type === 'photo' ? (s.caption || '照片') : (s.song || s.title || s.q || '');
   H.songsOf = deck => {
     const out = []; let cur = null;
     deck.forEach(s => {

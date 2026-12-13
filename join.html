@@ -179,6 +179,7 @@ function drawNow() {
   else if (s.type === 'song') h = `<h2>♪ ${H.esc(s.song)}</h2><p>${H.esc(s.by)}</p>`;
   else if (s.type === 'talk') h = `<h2>${H.esc(s.title)}</h2><p>${H.esc(s.sub || '')}${s.speaker ? '\n分享：' + H.esc(s.speaker) : ''}</p>`;
   else if (s.type === 'question') h = `<h2>${H.esc(s.q)}</h2><p>在下面回答 ↓</p>`;
+  else if (s.type === 'photo') h = `<h2>看大屏幕 📷</h2><p>${H.esc(s.caption || '')}</p>`;
   else h = `<h2>${H.esc(s.title || '')}</h2><p>${H.esc(s.sub || '')}</p>`;
   n.innerHTML = `<div class="tag">${H.esc(tag)}</div>` + h;
   $('fbcard').classList.toggle('hl', s.type === 'feedback');

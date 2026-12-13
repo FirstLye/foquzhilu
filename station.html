@@ -149,6 +149,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
   <div class="wall" id="wall"></div>
 </div></section>
 
+<style>
+.album{columns:3 240px;column-gap:14px}
+.album figure{break-inside:avoid;margin:0 0 14px;border-radius:20px;overflow:hidden;background:var(--b)}
+.album img{width:100%;display:block}
+.album figcaption{padding:8px 14px;font-size:14px;color:var(--deep)}
+</style>
+<section class="blk" id="albumSec" hidden><div class="wrap">
+  <h2>回忆相册</h2><p class="lead">这一站的照片</p>
+  <div class="album" id="album"></div>
+</div></section>
+
 <section class="blk"><div class="wrap">
   <h2>海报与流程表</h2><p class="lead">这一站的原始资料</p>
   <div class="gal"><img id="gPoster" alt="海报"><img id="gFlow" alt="流程表"></div>
@@ -230,6 +241,11 @@ if (!H.ready) {
       : '<div class="empty">活动最后，大家写下的心得会出现在这里</div>';
   });
   R('answers').on('value', s => { answers = s.val() || {}; drawQA(); });
+  R('images').on('value', s => {
+    const v = Object.values(s.val() || {}).filter(x => x && typeof x.d === 'string' && x.d.startsWith('data:image/')).sort((a, b) => (a.t || 0) - (b.t || 0));
+    $('albumSec').hidden = !v.length;
+    $('album').innerHTML = v.map(x => `<figure><img src="${x.d}" alt="" loading="lazy">${x.cap ? `<figcaption>${H.esc(x.cap)}</figcaption>` : ''}</figure>`).join('');
+  });
   R('messages').orderByChild('t').limitToLast(200).on('value', s => {
     const v = Object.values(s.val() || {}).filter(m => !m.hidden);
     $('wall').innerHTML = v.length ? v.map(m => `<span class="msg">${av(m.uid)}${H.esc(m.text)}</span>`).join('') : '<div class="empty">还没有留言</div>';
