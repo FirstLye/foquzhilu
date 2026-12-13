@@ -48,7 +48,7 @@
         <div class="acts">
           <a class="go" id="join" href="#">扫码 / 加入互动</a>
           <a class="alt" id="orgIG" target="_blank" rel="noopener"></a>
-          <a class="alt" id="shareIG" target="_blank" rel="noopener" hidden>追踪我们的 IG</a>
+          <a class="alt" href="#team">追踪分享者 IG</a>
         </div>
       </div>
       <img class="poster" id="poster" alt="这一站的海报">
@@ -78,6 +78,18 @@ section.blk{padding:44px 0}
 .note .by .av{width:30px;height:30px}
 .soft{background:var(--soft)}
 </style>
+<style>
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.mem{display:flex;flex-direction:column;gap:4px;background:var(--b);border-radius:22px;padding:16px;color:var(--deep)}
+.mem b{font:400 24px "ZCOOL KuaiLe"}
+.mem span{font-size:14px;opacity:.8}
+.mem a{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;background:var(--deep);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+</style>
+<section class="blk"><div class="wrap">
+  <h2>这一站的分享者</h2><p class="lead">追踪他们的 IG，下一站继续见</p>
+  <div class="team" id="team"></div>
+</div></section>
+
 <section class="blk"><div class="wrap">
   <h2>今晚的我们</h2><p class="lead">每一位扫码加入的人，都在这里留下自己的小样子</p>
   <div class="crowd" id="crowd"></div>
@@ -160,13 +172,12 @@ $('info').innerHTML = [['日期', S.dateText], ['时间', S.time], ['地点', S.
 $('join').href = 'join.html?id=' + id;
 $('live').href = 'live.html?id=' + id;
 $('orgIG').href = S.organizerIG; $('orgIG').textContent = '主办 IG ' + S.organizerIGText;
-const ig = S.shareIG || window.JOURNEY.ig;
-if (ig) { $('shareIG').href = ig; $('shareIG').hidden = false; }
 $('poster').src = $('gPoster').src = S.poster;
 $('gFlow').src = S.flowImg;
 $('fOrg').textContent = S.organizer;
 $('fContact').textContent = '联系人：' + S.contacts;
 
+$('team').innerHTML = S.team.map(m => `<div class="mem"><b>${H.esc(m.name)}</b><span>${H.esc(m.en || '')} · ${H.esc(m.role)}</span>${m.ig ? `<a href="https://instagram.com/${encodeURIComponent(m.ig)}" target="_blank" rel="noopener">IG @${H.esc(m.ig)}</a>` : ''}</div>`).join('');
 $('flow').innerHTML = S.flow.map(f => `<div class="step"><time>${f.t}</time><div class="dot"></div><div class="c">
   <h3>${H.esc(f.title)}</h3><div class="s">${H.esc(f.songs)}</div><div class="w">${H.esc(f.who)}</div></div></div>`).join('');
 

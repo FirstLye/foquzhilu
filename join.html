@@ -98,7 +98,7 @@ textarea{min-height:110px;resize:vertical}
       <div class="row"><button class="pri" id="fbs">留下心得</button></div>
     </div>
     <div class="card">
-      <h3>保持联系</h3>
+      <h3>追踪我们的 IG</h3>
       <div class="links" id="links"></div>
     </div>
   </section>
@@ -230,8 +230,8 @@ $('fbs').onclick = () => {
   R('feedback/' + uid).set({ name: prof.name, text: t, t: firebase.database.ServerValue.TIMESTAMP }).then(() => H.toast('谢谢你的心得 🙏'));
 };
 
-const L = [['这一站的回忆页', 'station.html?id=' + id], ['主办 IG ' + S.organizerIGText, S.organizerIG]];
-const ig = S.shareIG || window.JOURNEY.ig; if (ig) L.unshift(['追踪我们的 IG', ig]);
+const L = S.team.filter(m => m.ig).map(m => [`${m.name} @${m.ig}`, 'https://instagram.com/' + encodeURIComponent(m.ig)])
+  .concat([['主办 IG ' + S.organizerIGText, S.organizerIG], ['这一站的回忆页', 'station.html?id=' + id]]);
 $('links').innerHTML = L.map(([t, u]) => `<a href="${u}" ${u.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${H.esc(t)}</a>`).join('');
 
 /* 回来的朋友直接进入 */

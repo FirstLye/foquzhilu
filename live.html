@@ -20,6 +20,7 @@ html,body{height:100%;overflow:hidden;background:#140812}
 .mid{font:400 clamp(28px,5vw,84px)/1.15 "ZCOOL KuaiLe",sans-serif}
 .sm{font-size:clamp(18px,2.4vw,40px);opacity:.92;margin-top:2vh;font-weight:700}
 .spk{display:inline-block;margin-top:3vh;background:#fff;color:var(--deep);border-radius:99px;padding:.3em 1em;font-weight:900;font-size:clamp(16px,2vw,32px)}
+.igs{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:2vh}.igs .spk{margin:0;line-height:1.3}.igs small{font-size:.7em;opacity:.75}
 .qrbig{display:inline-grid;background:#fff;border-radius:24px;padding:12px;margin-top:3vh}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -160,7 +161,7 @@ function render() {
   else if (s.type === 'question') h = `<div class="mid">${H.esc(s.q)}</div><div class="sm">扫码在手机上${s.kind === 'poll' ? '投票' : '回答'}</div><div id="qa"></div>`;
   else if (s.type === 'wall') h = `<div class="mid">${H.esc(s.title)}</div><div class="sm">${H.esc(s.sub || '')}</div><div class="grid" id="wall"></div>`;
   else if (s.type === 'feedback') h = `<div class="mid">${H.esc(s.title)}</div><div class="sm">${H.esc(s.sub || '')}</div><div class="grid" id="fbw"></div>`;
-  else h = `<div class="big">${H.esc(s.title || '')}</div><div class="sm">${H.esc(s.sub || '')}</div>${(S.shareIG || window.JOURNEY.ig) ? `<div class="spk">IG：${H.esc((S.shareIG || window.JOURNEY.ig).replace(/^https?:\/\/(www\.)?instagram\.com\//, '@').replace(/\/$/, ''))}</div>` : ''}`;
+  else h = `<div class="big">${H.esc(s.title || '')}</div><div class="sm">${H.esc(s.sub || '')}</div><div class="igs">${S.team.filter(m => m.ig).map(m => `<div class="spk">${H.esc(m.name)}<br><small>IG @${H.esc(m.ig)}</small></div>`).join('')}</div>`;
   if (el.dataset.k !== s.k) { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; }
   el.dataset.k = s.k; el.innerHTML = h;
   if (s.type === 'cover') H.qr($('qrb'), H.joinUrl(id), Math.min(innerHeight * .3, 300));

@@ -29,10 +29,10 @@ window.STATIONS = [
     poster: 'ukm-2026-poster.jpg',
     flowImg: 'ukm-2026-flow.jpg',
     team: [
-      { name: '曾海杰', role: '主唱 · 分享' },
-      { name: '赖乙铭', role: '主持 · 吉他 · 分享' },
-      { name: '黄愉恩', role: '键盘 · 主唱 · 分享' },
-      { name: '张佳涌', role: '吉他' }
+      { name: '赖乙铭', en: 'Yikming', role: '主持 · 吉他 · 分享', ig: 'lyeyikming' },
+      { name: '曾海杰', en: 'Ryan', role: '主唱 · 分享', ig: 'ryanlionryanlion89' },
+      { name: '黄愉恩', en: 'Yu En', role: '键盘 · 主唱 · 分享', ig: 'ngyuen729' },
+      { name: '张佳涌', en: 'Chiayeung', role: '吉他', ig: 'chiayeung_teoh' }
     ],
     contacts: '家维 017-572 7570 · 挺献 018-258 5113',
     perks: '参与者免费 Chagee 25 杯 · 提供免费交通',
